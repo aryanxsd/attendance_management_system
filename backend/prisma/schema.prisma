@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -21,7 +21,7 @@ model User {
   email       String         @unique
   name        String
   passwordHash String
-  role        String
+  role        Role
   institutionId String?
   createdAt   DateTime       @default(now())
   institution Institution?   @relation(fields: [institutionId], references: [id])
@@ -80,12 +80,26 @@ model Attendance {
   id        String           @id @default(cuid())
   sessionId String
   studentId String
-  status    String
+  status    AttendanceStatus
   markedAt  DateTime         @default(now())
   session   Session          @relation(fields: [sessionId], references: [id])
   student   User             @relation(fields: [studentId], references: [id])
 
   @@unique([sessionId, studentId])
+}
+
+enum Role {
+  STUDENT
+  TRAINER
+  INSTITUTION
+  PROGRAMME_MANAGER
+  MONITORING_OFFICER
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
 }
 
 model InviteLink {

@@ -1,3 +1,4 @@
+import { Role } from "@prisma/client";
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../config/prisma.js";
@@ -54,7 +55,7 @@ router.get(
 
     const sessions = await prisma.session.findMany({
       where:
-        actor.role === "STUDENT"
+        actor.role === Role.STUDENT
           ? {
               batch: {
                 students: {
@@ -62,7 +63,7 @@ router.get(
                 },
               },
             }
-          : actor.role === "TRAINER"
+          : actor.role === Role.TRAINER
             ? { trainerId: actor.id }
             : actor.institutionId
               ? { batch: { institutionId: actor.institutionId } }
@@ -96,7 +97,7 @@ router.get(
       throw new AppError(404, "Session not found");
     }
 
-    if (actor.role === "TRAINER" && session.trainerId !== actor.id) {
+    if (actor.role === Role.TRAINER && session.trainerId !== actor.id) {
       throw new AppError(403, "Forbidden");
     }
 

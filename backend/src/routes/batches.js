@@ -1,3 +1,4 @@
+import { Role } from "@prisma/client";
 import { Router } from "express";
 import crypto from "crypto";
 import { z } from "zod";
@@ -29,10 +30,10 @@ router.post(
     const actor = req.currentUser;
 
     let institutionId = actor.institutionId;
-    if (actor.role === "INSTITUTION" && payload.institutionId && payload.institutionId !== actor.institutionId) {
+    if (actor.role === Role.INSTITUTION && payload.institutionId && payload.institutionId !== actor.institutionId) {
       throw new AppError(403, "Institution users can only create batches in their own institution.");
     }
-    if (actor.role === "TRAINER" && payload.institutionId && payload.institutionId !== actor.institutionId) {
+    if (actor.role === Role.TRAINER && payload.institutionId && payload.institutionId !== actor.institutionId) {
       throw new AppError(403, "Trainer cannot create batches for another institution.");
     }
     if (payload.institutionId) {
@@ -47,7 +48,7 @@ router.post(
         name: payload.name,
         institutionId,
         trainers:
-          actor.role === "TRAINER" || payload.trainerIds?.length
+          actor.role === Role.TRAINER || payload.trainerIds?.length
             ? {
                 create: (payload.trainerIds?.length ? payload.trainerIds : [actor.id]).map((trainerId) => ({
                   trainerId,
@@ -81,7 +82,7 @@ router.post(
 
     const actor = req.currentUser;
     const canManage =
-      actor.role === "INSTITUTION"
+      actor.role === Role.INSTITUTION
         ? batch.institutionId === actor.institutionId
         : batch.trainers.some((entry) => entry.trainerId === actor.id);
 
@@ -201,14 +202,14 @@ router.get(
   asyncHandler(async (req, res) => {
     const actor = req.currentUser;
 
-    if (actor.role === "TRAINER") {
+    if (actor.role === Role.TRAINER) {
       const batches = await prisma.batch.findMany({
         where: { trainers: { some: { trainerId: actor.id } } },
       });
       return res.json(batches);
     }
 
-    if (actor.role === "STUDENT") {
+    if (actor.role === Role.STUDENT) {
       const batches = await prisma.batch.findMany({
         where: { students: { some: { studentId: actor.id } } },
       });

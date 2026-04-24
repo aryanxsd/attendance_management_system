@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { AttendanceStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../config/prisma.js";
 import { asyncHandler, AppError } from "../utils/errors.js";
@@ -8,7 +9,7 @@ const router = Router();
 
 const markSchema = z.object({
   sessionId: z.string(),
-  status: z.enum(["PRESENT", "ABSENT", "LATE"]),
+  status: z.nativeEnum(AttendanceStatus),
 });
 
 router.post(

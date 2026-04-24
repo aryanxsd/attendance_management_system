@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { Role } from "@prisma/client";
 import { Router } from "express";
 import { z } from "zod";
 import { env } from "../config/env.js";
@@ -8,13 +9,12 @@ import { attachCurrentUser, ensureAuthenticated } from "../middleware/auth.js";
 import { asyncHandler, AppError } from "../utils/errors.js";
 
 const router = Router();
-const roleSchema = z.enum(["STUDENT", "TRAINER", "INSTITUTION", "PROGRAMME_MANAGER", "MONITORING_OFFICER"]);
 
 const signUpSchema = z.object({
   email: z.string().email(),
   name: z.string().min(2),
   password: z.string().min(8),
-  role: roleSchema,
+  role: z.nativeEnum(Role),
   institutionName: z.string().min(2).optional(),
   institutionId: z.string().optional(),
 });
@@ -43,11 +43,11 @@ router.post(
 
     let institutionId = payload.institutionId || null;
 
-    if ((payload.role === "STUDENT" || payload.role === "TRAINER") && !institutionId) {
-      throw new AppError(400, "Students and trainers must provide an institution ID.");
+    if ((payload.role === Role.STUDENT || payload.role === Role.TRAINER) && !institutionId) {
+      throw new AppError(400, "Students and trainers must select an existing institution.");
     }
 
-    if (payload.role === "INSTITUTION") {
+    if (payload.role === Role.INSTITUTION) {
       if (!payload.institutionName) {
         throw new AppError(400, "Institution users must provide an institution name.");
       }
@@ -58,6 +58,16 @@ router.post(
         },
       });
       institutionId = institution.id;
+    }
+
+    if (payload.role === Role.STUDENT || payload.role === Role.TRAINER) {
+      const institution = await prisma.institution.findUnique({
+        where: { id: institutionId },
+      });
+
+      if (!institution) {
+        throw new AppError(400, "Selected institution does not exist.");
+      }
     }
 
     const passwordHash = await bcrypt.hash(payload.password, 10);
