@@ -3,6 +3,21 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+function twoDigit(value) {
+  return String(value).padStart(2, "0");
+}
+
+function buildActiveSessionWindow(now = new Date()) {
+  const start = new Date(now.getTime() - 30 * 60 * 1000);
+  const end = new Date(now.getTime() + 60 * 60 * 1000);
+
+  return {
+    date: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
+    startTime: `${twoDigit(start.getUTCHours())}:${twoDigit(start.getUTCMinutes())}`,
+    endTime: `${twoDigit(end.getUTCHours())}:${twoDigit(end.getUTCMinutes())}`,
+  };
+}
+
 async function main() {
   await prisma.attendance.deleteMany();
   await prisma.session.deleteMany();
@@ -92,14 +107,16 @@ async function main() {
     },
   });
 
+  const activeWindow = buildActiveSessionWindow();
+
   const session = await prisma.session.create({
     data: {
       batchId: batch.id,
       trainerId: trainer.id,
       title: "Digital Skills Orientation",
-      date: new Date(),
-      startTime: "09:00",
-      endTime: "11:00",
+      date: activeWindow.date,
+      startTime: activeWindow.startTime,
+      endTime: activeWindow.endTime,
     },
   });
 

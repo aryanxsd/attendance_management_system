@@ -31,6 +31,14 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
+app.get("/", (_req, res) => {
+  res.json({
+    name: "SkillBridge Attendance API",
+    status: "ok",
+    health: "/health",
+  });
+});
+
 app.use("/auth", authRoutes);
 app.use("/institutions", institutionRoutes);
 app.use(
@@ -89,3 +97,5 @@ app.use(
 );
 
 app.use(errorHandler);
+
+export default app;

@@ -7,8 +7,11 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "postinstall": "prisma generate",
+    "db:push": "prisma db push",
+    "db:setup": "bash scripts/setup-db.sh",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
+    "prisma:validate": "prisma validate",
     "prisma:seed": "node prisma/seed.js"
   },
   "dependencies": {

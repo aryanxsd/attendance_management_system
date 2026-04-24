@@ -3,6 +3,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../config/prisma.js";
 import { asyncHandler, AppError } from "../utils/errors.js";
+import { isSessionActive } from "../utils/time.js";
 
 const router = Router();
 
@@ -75,7 +76,7 @@ router.get(
       take: 20,
     });
 
-    res.json(sessions);
+    res.json(sessions.filter((session) => isSessionActive(session)));
   })
 );
 
