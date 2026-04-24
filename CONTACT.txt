@@ -1,0 +1,5 @@
+[Your Full Name]
+[your.email@example.com]
+[Your Phone Number]
+[Your GitHub Profile URL]
+The most challenging part was keeping the role-based backend permissions strict while still making the local auth and onboarding flow simple enough to demo.

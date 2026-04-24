@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Institution {
+  id        String   @id @default(cuid())
+  name      String
+  region    String?
+  createdAt DateTime @default(now())
+  users     User[]
+  batches   Batch[]
+}
+
+model User {
+  id          String         @id @default(cuid())
+  email       String         @unique
+  name        String
+  passwordHash String
+  role        String
+  institutionId String?
+  createdAt   DateTime       @default(now())
+  institution Institution?   @relation(fields: [institutionId], references: [id])
+  trainerBatches BatchTrainer[]
+  studentBatches BatchStudent[]
+  sessions    Session[]
+  attendance  Attendance[]
+}
+
+model Batch {
+  id            String         @id @default(cuid())
+  name          String
+  institutionId String
+  createdAt     DateTime       @default(now())
+  institution   Institution    @relation(fields: [institutionId], references: [id])
+  trainers      BatchTrainer[]
+  students      BatchStudent[]
+  sessions      Session[]
+  inviteLinks   InviteLink[]
+}
+
+model BatchTrainer {
+  batchId   String
+  trainerId String
+  batch     Batch @relation(fields: [batchId], references: [id])
+  trainer   User  @relation(fields: [trainerId], references: [id])
+
+  @@id([batchId, trainerId])
+}
+
+model BatchStudent {
+  batchId    String
+  studentId  String
+  joinedAt   DateTime @default(now())
+  batch      Batch @relation(fields: [batchId], references: [id])
+  student    User  @relation(fields: [studentId], references: [id])
+
+  @@id([batchId, studentId])
+}
+
+model Session {
+  id         String      @id @default(cuid())
+  batchId     String
+  trainerId   String
+  title      String
+  date       DateTime
+  startTime  String
+  endTime    String
+  createdAt  DateTime    @default(now())
+  batch      Batch       @relation(fields: [batchId], references: [id])
+  trainer    User        @relation(fields: [trainerId], references: [id])
+  attendance Attendance[]
+}
+
+model Attendance {
+  id        String           @id @default(cuid())
+  sessionId String
+  studentId String
+  status    String
+  markedAt  DateTime         @default(now())
+  session   Session          @relation(fields: [sessionId], references: [id])
+  student   User             @relation(fields: [studentId], references: [id])
+
+  @@unique([sessionId, studentId])
+}
+
+model InviteLink {
+  id          String   @id @default(cuid())
+  batchId      String
+  token       String   @unique
+  createdById String
+  reusable    Boolean  @default(true)
+  usesLeft    Int?
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  batch       Batch    @relation(fields: [batchId], references: [id])
+}
