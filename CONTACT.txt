@@ -1,5 +1,5 @@
 Priyanshu Aryan
 aryan602591@gmail.com
-[Add Your Phone Number]
+[9934705658]
 https://github.com/aryanxsd
 The most challenging part was keeping the role-based backend permissions strict while still making the local auth and onboarding flow simple enough to demo.
